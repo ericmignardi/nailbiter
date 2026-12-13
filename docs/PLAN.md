@@ -132,9 +132,9 @@ Each phase ends with something that runs. You can stop after any phase and still
 5. `git init`, make the first commit, push to a new GitHub repo, and import it in Vercel. Check that the production URL loads.
 
 **Done when**
-- [ ] `npm run dev` serves the placeholder at http://localhost:3000 on Windows.
-- [ ] `npm run build`, `npm run lint` and `npm test` (0 tests, no errors) all pass.
-- [ ] The public Vercel URL shows the placeholder.
+- [x] `npm run dev` serves the placeholder at http://localhost:3000 on Windows.
+- [x] `npm run build`, `npm run lint` and `npm test` (0 tests, no errors) all pass.
+- [x] The public Vercel URL shows the placeholder.
 
 ---
 

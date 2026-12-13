@@ -2,7 +2,7 @@
 
 **Which game should you watch right now?** Nailbiter ranks every live NFL, NBA, NHL, college football and men's college basketball game by a 0–100 **watchability score** based on how close the game is, how late it is, and how much it matters. You open it and know which channel to switch to.
 
-> Live: _add Vercel URL_ · Demo (works any time): _add URL_`?demo=1`
+> Live: https://nailbiter.vercel.app · Demo (works any time): https://nailbiter.vercel.app/?demo=1
 >
 > _Screenshot / GIF goes here._
 
