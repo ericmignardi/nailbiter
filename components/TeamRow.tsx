@@ -23,6 +23,8 @@ function TeamLogo({ team, size }: { team: Team; size: number }) {
           width={size}
           height={size}
           loading="lazy"
+          // Decorative: never compete with the hero score for bandwidth.
+          fetchPriority="low"
           decoding="async"
           className="size-[78%] object-contain"
           onError={() => setFailed(true)}
