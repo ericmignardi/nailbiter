@@ -110,7 +110,7 @@ Nothing is required. These optional settings go in `.env.local`:
 | `npm run build` | Production build |
 | `npm start` | Serve the production build |
 | `npm run lint` | ESLint |
-| `npm run typecheck` | `tsc --noEmit` |
+| `npm run typecheck` | `next typegen` (route and layout types) then `tsc --noEmit` |
 | `npm test` | Run the Vitest suite once |
 | `npm run test:watch` | Vitest in watch mode |
 | `npm run fixtures:capture` | Save the current ESPN scoreboards to `fixtures/espn/` |
