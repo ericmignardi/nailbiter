@@ -2,9 +2,17 @@ import { loadDemoScoreboards } from "./demo";
 import { adaptScoreboard } from "./espn/adapter";
 import { fetchAllScoreboards, type LeagueFetchResult } from "./espn/fetch";
 import { emptyCounts, LEAGUES } from "./leagues";
-import type { Game, GamesResponse, LeagueError, NextGame } from "./types";
+import { rankGames } from "./scoring/rank";
+import { scoreGame } from "./scoring/score";
+import type {
+  Game,
+  GamesResponse,
+  LeagueError,
+  NextGame,
+  ScoredGame,
+} from "./types";
 
-// Pipeline: source -> adapter -> (score -> rank, Phase 2) -> GamesResponse.
+// Pipeline: source -> adapter -> score -> rank -> GamesResponse.
 // Demo mode only swaps the source, so the demo exercises the real code.
 
 export interface GetGamesOptions {
@@ -51,7 +59,11 @@ export function buildGamesResponse(
       });
   }
 
-  const games = all.filter(isOnAir);
+  const scored: ScoredGame[] = all
+    .filter(isOnAir)
+    .map((g) => ({ ...g, ...scoreGame(g, LEAGUES[g.league]) }));
+  const games = rankGames(scored);
+  // Counted after the 50-game cap, so the filter chips match the cards shown.
   const counts = emptyCounts();
   for (const g of games) counts[g.league]++;
 

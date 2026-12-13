@@ -89,8 +89,8 @@ export interface GamesResponse {
   mode: "live" | "demo";
   /** ISO 8601. */
   generatedAt: string;
-  /** Live and break games only. Scored and ranked from Phase 2 on (ScoredGame[]). */
-  games: Game[];
+  /** Live and break games only, ranked best first, at most 50. */
+  games: ScoredGame[];
   counts: Record<LeagueId, number>;
   nextGame?: NextGame;
   errors: LeagueError[];

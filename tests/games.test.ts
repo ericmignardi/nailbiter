@@ -102,6 +102,26 @@ describe("getRankedGames (demo)", () => {
     for (const id of LEAGUE_IDS) expect(res.counts[id]).toBeGreaterThan(0);
     expect(res.nextGame).toBeDefined();
   });
+
+  it("returns games sorted best first, each with a valid score and reasons", async () => {
+    const { games } = await getRankedGames({ demo: true });
+    for (const [i, g] of games.entries()) {
+      expect(Number.isInteger(g.score)).toBe(true);
+      expect(g.score).toBeGreaterThanOrEqual(0);
+      expect(g.score).toBeLessThanOrEqual(100);
+      expect(g.score).toBe(Math.min(100, Math.round(g.breakdown.raw)));
+      expect(g.reasons.length).toBeGreaterThanOrEqual(1);
+      expect(g.reasons.length).toBeLessThanOrEqual(4);
+      const prev = games[i - 1];
+      if (prev) {
+        expect(prev.breakdown.raw).toBeGreaterThanOrEqual(g.breakdown.raw);
+        expect(prev.score).toBeGreaterThanOrEqual(g.score);
+      }
+    }
+    // The demo's overtime and late tied games should lead the list.
+    expect(games[0].breakdown.overtimeBonus).toBe(10);
+    expect(games.slice(0, 5).every((g) => g.score >= 85)).toBe(true);
+  });
 });
 
 describe("capture script", () => {

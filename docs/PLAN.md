@@ -174,9 +174,9 @@ Each phase ends with something that runs. You can stop after any phase and still
 6. Tests: `elapsed.test.ts` (each league, overtime, break), `score.test.ts` (the 5 PRD sanity checks, the cap of 100, the overtime bonus, the importance multipliers), `rank.test.ts` (ordering, tie-break, filtering), `games.test.ts` (pipeline on demo fixtures returns sorted results with valid scores).
 
 **Done when**
-- [ ] `/api/games` and `/api/games?demo=1` return ranked games, each with `score`, `breakdown` and `reasons`.
-- [ ] All 5 PRD §8 sanity checks pass as tests. `npm test` passes.
-- [ ] Spot check: the order of the demo response looks right to you.
+- [x] `/api/games` and `/api/games?demo=1` return ranked games, each with `score`, `breakdown` and `reasons`. _(Checked on the production build. Live mode had no games on at the time, so the ranking was checked on the demo data. `counts` are taken after the 50-game cap so the filter chips match the cards shown.)_
+- [x] All 5 PRD §8 sanity checks pass as tests. `npm test` passes. _(101 tests.)_
+- [ ] Spot check: the order of the demo response looks right to you. _(Draft order: the three overtime games first, then the late one-score games, halftime games in the middle, and blowouts at 0. Large leads read "3-goal lead" / "21-point lead" rather than "Down 3 goals", which doesn't say which team is behind. College postseason reads "Postseason", because bowls and the NIT aren't playoffs.)_
 
 ---
 
