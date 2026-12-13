@@ -53,7 +53,12 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="en"
       className={`${inter.variable} ${barlow.variable} dark h-full antialiased`}
     >
-      <body className="flex min-h-full flex-col">{children}</body>
+      <body className="flex min-h-full flex-col">
+        {/* Team logos come from ESPN's CDN: open that connection while the JS
+            loads. React hoists this <link> into <head> in the static shell. */}
+        <link rel="preconnect" href="https://a.espncdn.com" />
+        {children}
+      </body>
     </html>
   );
 }

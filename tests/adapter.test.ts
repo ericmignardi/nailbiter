@@ -410,6 +410,11 @@ describe("adapter: messy input", () => {
     ).toBe(
       "https://a.espncdn.com/combiner/i?img=/i/teamlogos/ncaa/500/356.png&w=128&h=128",
     );
+    expect(
+      espnLogoUrl("https://a.espncdn.com/guid/8f1a710b/logos/default.png"),
+    ).toBe(
+      "https://a.espncdn.com/combiner/i?img=/guid/8f1a710b/logos/default.png&w=128&h=128",
+    );
     expect(espnLogoUrl("https://www.espn.com/logo.png")).toBe(
       "https://www.espn.com/logo.png",
     );

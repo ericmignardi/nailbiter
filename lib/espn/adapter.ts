@@ -74,7 +74,10 @@ export function espnLogoUrl(value: string | undefined): string | undefined {
   const safe = espnHttpsUrl(value);
   if (!safe) return undefined;
   const url = new URL(safe);
-  if (url.hostname !== "a.espncdn.com" || !url.pathname.startsWith("/i/")) {
+  // Team logos live under /i/ (most teams) or /guid/ (some college teams,
+  // whose originals can be ~140 KB). Both resize fine.
+  const resizable = ["/i/", "/guid/"].some((p) => url.pathname.startsWith(p));
+  if (url.hostname !== "a.espncdn.com" || !resizable) {
     return safe;
   }
   const params = new URLSearchParams({
