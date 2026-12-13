@@ -1,0 +1,174 @@
+import { CHAMPIONSHIP_KEYWORDS } from "../leagues";
+import type { Game, GameStatus, LeagueId, Team } from "../types";
+import type {
+  EspnCompetitor,
+  EspnEvent,
+  EspnLink,
+  EspnScoreboard,
+  EspnStatus,
+} from "./espn-types";
+
+// ESPN scoreboard JSON -> Game[]. The only place that knows ESPN's shape.
+
+/** Status names that mean the game is not being played and won't be today. */
+const NOT_PLAYING = new Set([
+  "STATUS_POSTPONED",
+  "STATUS_CANCELED",
+  "STATUS_CANCELLED",
+  "STATUS_SUSPENDED",
+  "STATUS_FORFEIT",
+  "STATUS_ABANDONED",
+]);
+
+/** In-game status names that mean play is stopped between periods. */
+const BREAK = new Set([
+  "STATUS_HALFTIME",
+  "STATUS_END_PERIOD",
+  "STATUS_END_OF_PERIOD",
+  "STATUS_END_OF_REGULATION",
+  "STATUS_INTERMISSION",
+]);
+
+export function mapStatus(status: EspnStatus | undefined): GameStatus {
+  const name = status?.type?.name?.toUpperCase() ?? "";
+  const state = status?.type?.state;
+  if (NOT_PLAYING.has(name)) return "postponed";
+  if (state === "post" || status?.type?.completed) return "final";
+  if (state === "in") return BREAK.has(name) ? "break" : "live";
+  return "scheduled";
+}
+
+function toNumber(value: unknown, fallback = 0): number {
+  const n =
+    typeof value === "number" ? value : Number.parseFloat(String(value ?? ""));
+  return Number.isFinite(n) ? n : fallback;
+}
+
+/** Only https URLs on an ESPN-owned host, since these end up in <a href> and <img src>. */
+function espnHttpsUrl(value: string | undefined): string | undefined {
+  if (!value) return undefined;
+  try {
+    const url = new URL(value);
+    const host = url.hostname;
+    const ok =
+      url.protocol === "https:" &&
+      (host === "espn.com" ||
+        host.endsWith(".espn.com") ||
+        host === "espncdn.com" ||
+        host.endsWith(".espncdn.com"));
+    return ok ? url.toString() : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+function adaptTeam(c: EspnCompetitor): Team | null {
+  const t = c.team;
+  if (!t) return null;
+  const id = t.id ?? c.id;
+  if (!id) return null;
+  const abbr = t.abbreviation ?? t.shortDisplayName ?? t.name ?? "???";
+  const overall =
+    c.records?.find(
+      (r) => r.type === "total" || r.type === "ytd" || r.name === "overall",
+    ) ?? c.records?.[0];
+  return {
+    id,
+    abbr,
+    shortName: t.shortDisplayName ?? t.name ?? t.displayName ?? abbr,
+    logoUrl: espnHttpsUrl(t.logo),
+    score: toNumber(c.score),
+    record: overall?.summary || undefined,
+  };
+}
+
+/** ESPN sends "2026-12-13T18:00Z"; normalize to a full ISO string ("" if unparseable). */
+function toIso(value: string | undefined): string {
+  const time = value ? Date.parse(value) : Number.NaN;
+  return Number.isFinite(time) ? new Date(time).toISOString() : "";
+}
+
+function seasonType(type: number | undefined): Game["seasonType"] {
+  if (type === 1) return "pre";
+  if (type === 3) return "post";
+  return "regular";
+}
+
+function broadcastNames(
+  broadcasts: { market?: string; names?: string[] }[] | undefined,
+) {
+  // National networks first, then regional ones, without duplicates.
+  const sorted = [...(broadcasts ?? [])].sort(
+    (a, b) => Number(b.market === "national") - Number(a.market === "national"),
+  );
+  const names = sorted.flatMap((b) => b.names ?? []).map((n) => n.trim());
+  return [...new Set(names.filter(Boolean))];
+}
+
+function gameUrl(links: EspnLink[] | undefined): string | undefined {
+  const link =
+    links?.find(
+      (l) => l.rel?.includes("summary") && l.rel.includes("desktop"),
+    ) ?? links?.[0];
+  return espnHttpsUrl(link?.href);
+}
+
+export function isChampionshipNote(note: string | undefined): boolean {
+  if (!note) return false;
+  const lower = note.toLowerCase();
+  return CHAMPIONSHIP_KEYWORDS.some((k) => lower.includes(k.toLowerCase()));
+}
+
+/** Map one ESPN event to a Game. Returns null if the event is missing an id or either team. */
+export function adaptEvent(event: EspnEvent, league: LeagueId): Game | null {
+  const comp = event.competitions?.[0];
+  if (!event.id || !comp) return null;
+
+  const competitors = comp.competitors ?? [];
+  const homeRaw =
+    competitors.find((c) => c.homeAway === "home") ?? competitors[0];
+  const awayRaw =
+    competitors.find((c) => c.homeAway === "away") ??
+    competitors.find((c) => c !== homeRaw);
+  if (!homeRaw || !awayRaw || homeRaw === awayRaw) return null;
+  const home = adaptTeam(homeRaw);
+  const away = adaptTeam(awayRaw);
+  if (!home || !away) return null;
+
+  const status = comp.status ?? event.status;
+  const notes =
+    comp.notes
+      ?.map((n) => n.headline?.trim())
+      .find((h): h is string => Boolean(h)) ?? undefined;
+
+  return {
+    id: event.id,
+    league,
+    status: mapStatus(status),
+    period: Math.max(0, Math.trunc(toNumber(status?.period))),
+    clockSeconds: Math.max(0, toNumber(status?.clock)),
+    displayClock: status?.displayClock ?? "",
+    statusDetail: status?.type?.shortDetail ?? status?.type?.detail ?? "",
+    home,
+    away,
+    seasonType: seasonType(event.season?.type),
+    isChampionship: isChampionshipNote(notes),
+    notes,
+    broadcasts: broadcastNames(comp.broadcasts),
+    startTime: toIso(comp.date ?? comp.startDate ?? event.date),
+    espnUrl: gameUrl(event.links),
+  };
+}
+
+/** Map a whole scoreboard response. Malformed events are skipped, never thrown. */
+export function adaptScoreboard(json: unknown, league: LeagueId): Game[] {
+  const events = (json as EspnScoreboard | null)?.events;
+  if (!Array.isArray(events)) return [];
+  const games: Game[] = [];
+  for (const event of events) {
+    if (!event || typeof event !== "object") continue;
+    const game = adaptEvent(event, league);
+    if (game) games.push(game);
+  }
+  return games;
+}

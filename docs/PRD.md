@@ -274,5 +274,5 @@ Relationships: a `LeagueConfig` has many `Game`s, and each `Game` has exactly tw
 
 ## 13. Open questions
 
-1. Which exact `groups` values give full D-I college slates (`groups=50` for NCAAM and `groups=80` for NCAAF are expected)? **Check in Phase 1.**
+1. ~~Which exact `groups` values give full D-I college slates?~~ **Closed 2026-12-13:** use `groups=50&limit=300` for NCAAM and `groups=80&limit=300` for NCAAF. Without `groups`, NCAAM returned only 14 featured games instead of the full 102-game D-I slate, and NCAAF mixed in FCS games. Recorded in `lib/leagues.ts`.
 2. Final tolerance constants. **Tune in Phase 4 on a real game night.**

@@ -153,11 +153,11 @@ Each phase ends with something that runs. You can stop after any phase and still
 8. `tests/adapter.test.ts`: for each league fixture, check the status mapping, periods, clock, teams, scores and broadcasts.
 
 **Done when**
-- [ ] `fixtures/espn/` contains a real capture for all 5 leagues, including at least one live game.
-- [ ] http://localhost:3000/api/games returns `GamesResponse` JSON with normalized live games from real ESPN data.
-- [ ] `/api/games?demo=1` returns games from `fixtures/demo/`.
-- [ ] Breaking one league's URL on purpose still returns the other leagues, plus an `errors[]` entry.
-- [ ] Adapter tests pass. College `groups` values have been checked and recorded.
+- [ ] `fixtures/espn/` contains a real capture for all 5 leagues, including at least one live game. _(All 5 captured 2026-12-13 05:03 ET, but nothing was live at that hour: they hold only scheduled and final games. Run `npm run fixtures:capture` again while games are on.)_
+- [x] http://localhost:3000/api/games returns `GamesResponse` JSON with normalized live games from real ESPN data. _(Checked against real ESPN data. No games were live, so `games` was empty and `nextGame` was set.)_
+- [x] `/api/games?demo=1` returns games from `fixtures/demo/`. _(These are placeholder files built from real captures, with 28 games rewritten to in-progress states and scores. Each file has a `nailbiterNote` field saying so. Phase 4 task 2 replaces them.)_
+- [x] Breaking one league's URL on purpose still returns the other leagues, plus an `errors[]` entry. _(Checked by hand, and covered by `tests/fetch.test.ts`. If every league fails, the API returns 503 with `no-store`.)_
+- [x] Adapter tests pass. College `groups` values have been checked and recorded.
 
 ---
 

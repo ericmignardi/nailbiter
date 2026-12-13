@@ -6,6 +6,10 @@ const nextConfig: NextConfig = {
     agentFeedback: true,
   },
   cacheComponents: true,
+  // lib/demo.ts reads these at runtime with fs, so include them in the function bundle.
+  outputFileTracingIncludes: {
+    "/api/games": ["./fixtures/demo/**/*.json"],
+  },
   partialPrefetching: true,
   turbopack: {
     rules: {
