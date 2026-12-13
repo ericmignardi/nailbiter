@@ -116,10 +116,14 @@ export function GameCard({
     </>
   );
 
+  // content-visibility: the browser skips style, layout and paint for
+  // off-screen cards until they scroll near the viewport, so a 50-card list
+  // stays cheap to render. It's on the card itself because containment would
+  // clip a descendant's focus outline and "moved" glow, but not its own.
   return (
     <article
       aria-label={describeGame(game, rank)}
-      className={`relative flex h-full flex-col gap-3 rounded-lg border bg-surface-1 p-4 transition-[border-color,box-shadow] duration-400 ease-out has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-offset-2 has-[a:focus-visible]:outline-white ${
+      className={`relative [contain-intrinsic-size:auto_220px] [content-visibility:auto] flex h-full flex-col gap-3 rounded-lg border bg-surface-1 p-4 transition-[border-color,box-shadow] duration-400 ease-out has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-offset-2 has-[a:focus-visible]:outline-white ${
         movedBy ? "border-heat-2 shadow-moved" : "border-line"
       } ${game.espnUrl ? "hover:border-line-control" : ""}`}
     >

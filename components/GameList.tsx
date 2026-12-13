@@ -1,6 +1,7 @@
 "use client";
 
 import { motion, useReducedMotion } from "motion/react";
+import { useState } from "react";
 import { GameCard } from "./GameCard";
 import { HeroCard } from "./HeroCard";
 import type { ScoredGame } from "@/lib/types";
@@ -19,13 +20,17 @@ export function GameList({
 }) {
   const reduceMotion = useReducedMotion();
   const [hero, ...rest] = games;
+  // The first hero arrives in the server HTML and must be visible at once
+  // (it's the page's largest paint). Only a later change of #1 fades in.
+  const [firstHeroId] = useState(hero?.id);
   if (!hero) return null;
+  const animateIn = !reduceMotion && hero.id !== firstHeroId;
 
   return (
     <>
       <motion.div
         key={hero.id}
-        initial={reduceMotion ? false : { opacity: 0, y: 8 }}
+        initial={animateIn ? { opacity: 0, y: 8 } : false}
         animate={{ opacity: 1, y: 0 }}
         transition={REORDER}
       >

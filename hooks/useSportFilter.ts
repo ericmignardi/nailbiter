@@ -1,25 +1,26 @@
 "use client";
 
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { LEAGUE_IDS } from "@/lib/leagues";
+import {
+  FILTER_COOKIE,
+  FILTER_STORAGE_KEY,
+  normalizeLeagues,
+  sameSelection,
+  serializeLeaguesCookie,
+  type LeagueSelection,
+} from "@/lib/league-filter";
 import type { LeagueId } from "@/lib/types";
 
-export const FILTER_STORAGE_KEY = "nailbiter:leagues";
+const ONE_YEAR = 60 * 60 * 24 * 365;
 
-/** Selected leagues. An empty list means "All". */
-export type LeagueSelection = readonly LeagueId[];
-
-function readSaved(): LeagueSelection {
-  // Never touch localStorage outside the browser (server render, tests).
-  if (typeof window === "undefined") return [];
+/** The saved selection, or null when nothing has been saved in this browser. */
+function readSaved(): LeagueSelection | null {
   try {
-    const parsed: unknown = JSON.parse(
-      window.localStorage.getItem(FILTER_STORAGE_KEY) ?? "[]",
-    );
-    if (!Array.isArray(parsed)) return [];
-    return LEAGUE_IDS.filter((id) => parsed.includes(id));
+    const raw = window.localStorage.getItem(FILTER_STORAGE_KEY);
+    return raw === null ? null : normalizeLeagues(JSON.parse(raw));
   } catch {
-    return [];
+    return null;
   }
 }
 
@@ -29,17 +30,38 @@ function save(selection: LeagueSelection) {
   } catch {
     // Private mode or storage full: the filter still works for this visit.
   }
+  // The cookie lets the server render the same filtered list next time.
+  document.cookie = `${FILTER_COOKIE}=${serializeLeaguesCookie(selection)}; Path=/; Max-Age=${ONE_YEAR}; SameSite=Lax`;
 }
 
 /**
- * Multi-select league filter, saved to localStorage. Picking every league is
- * the same as "All", so it collapses back to the empty selection.
+ * Multi-select league filter, saved to localStorage (mirrored to a cookie).
+ * `initial` is what the server read from the cookie, so the first render
+ * matches the server HTML. Picking every league is the same as "All".
  */
-export function useSportFilter() {
-  const [selected, setSelected] = useState<LeagueSelection>(readSaved);
+export function useSportFilter(initial: LeagueSelection = []) {
+  const [selected, setSelected] = useState<LeagueSelection>(initial);
+
+  // localStorage is the browser's source of truth. If it disagrees with the
+  // cookie (a selection saved before the cookie existed, or a cleared
+  // cookie), adopt it once and repair the cookie.
+  useEffect(() => {
+    const saved = readSaved();
+    if (saved === null) {
+      if (initial.length) save(initial);
+      return;
+    }
+    if (!sameSelection(saved, initial)) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- one-time sync with browser storage after hydration
+      setSelected(saved);
+      save(saved);
+    }
+    // Only on mount: later changes go through update().
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const update = useCallback((next: LeagueSelection) => {
-    const normalized = next.length === LEAGUE_IDS.length ? [] : next;
+    const normalized = normalizeLeagues(next);
     setSelected(normalized);
     save(normalized);
   }, []);

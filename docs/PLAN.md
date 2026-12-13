@@ -6,10 +6,17 @@ _Version 1.0 · 2026-12-13 · Total budget: 4–8 hours · See [PRD.md](PRD.md) 
 
 ```
 ┌──────────── Browser (mobile-first, dark UI) ────────────┐
-│  app/page.tsx                                            │
+│  app/page.tsx (partial prerender)                        │
+│   ├─ static shell: header + skeleton (from the CDN)      │
+│   └─ streamed: ranking rendered on the server            │
+│      (lib/initial-games.ts → getRankedGames, cached 20s; │
+│       saved filter read from the "nailbiter-leagues"     │
+│       cookie), then hydrated in the browser:             │
 │   ├─ useSportFilter()  → localStorage "nailbiter:leagues"│
-│   ├─ useGames()        → SWR, refreshInterval 30s,       │
-│   │                      paused when tab hidden          │
+│   │                      + cookie mirror for the server  │
+│   ├─ useGames()        → SWR, fallbackData = server data,│
+│   │                      refreshInterval 30s, paused     │
+│   │                      when tab hidden                 │
 │   └─ HeroCard / GameCard list (motion layout animation)  │
 └───────────────┬──────────────────────────────────────────┘
                 │ GET /api/games            (?demo=1)
@@ -218,7 +225,7 @@ Each phase ends with something that runs. You can stop after any phase and still
 8. Push to `main`, confirm the Vercel production deploy, and test on a real phone.
 
 **Done when**
-- [ ] Lighthouse mobile: Performance ≥ 90 and Accessibility ≥ 90. _(One run of Lighthouse 13, mobile, on the local production build, 2026-12-13. Accessibility, Best Practices and SEO scored 100 on both `/` and `?demo=1`. Performance scored 82 on `/` (LCP 3.8 s, TBT 290 ms) and 39 on `?demo=1` (LCP 5.9 s, TBT 6.7 s). The demo TBT looks like noise: most of its long tasks were "Unattributable", and a DevTools trace of the same page with 4× CPU throttling spent only 1.7 s on the main thread in 10 s. The real, structural cost is LCP. The page renders on the client only, so the hero score waits for JS and then `/api/games` (render delay 1.4–3.6 s). Getting to 90 likely means server-rendering the first ranked list. Smaller fixes made after the run: a preconnect to `a.espncdn.com`, and resized logos for ESPN's `/guid/` paths too (one was 143 KB). Run Lighthouse again on production to confirm. axe-core (WCAG 2.1 A/AA + best practices) is clean on `?demo=1` at 1440 px and 390 px and on the live "no games" page. It found one real issue, now fixed: each game card was a single link whose `aria-label` replaced its visible text (WCAG 2.5.3). Cards now use a "stretched link" pattern. Logos go through ESPN's own resizer at 128 px (about 5 KB each instead of 38 KB), so `next/image` isn't needed.)_
+- [ ] Lighthouse mobile: Performance ≥ 90 and Accessibility ≥ 90. _(One run of Lighthouse 13, mobile, on the local production build, 2026-12-13. Accessibility, Best Practices and SEO scored 100 on both `/` and `?demo=1`. Performance scored 82 on `/` (LCP 3.8 s, TBT 290 ms) and 39 on `?demo=1` (LCP 5.9 s, TBT 6.7 s). The demo TBT looks like noise: most of its long tasks were "Unattributable", and a DevTools trace of the same page with 4× CPU throttling spent only 1.7 s on the main thread in 10 s. The real, structural cost is LCP. The page renders on the client only, so the hero score waits for JS and then `/api/games` (render delay 1.4–3.6 s). Getting to 90 likely meant server-rendering the first ranked list, which is now done: the ranking streams into the prerendered shell, the hero is in the first HTML, and the browser no longer fetches on load. Measured locally (mobile emulation, 4× CPU, slow 4G, 3 runs each), LCP fell from 2.9–4.1 s to 1.2–1.8 s on `?demo=1` and from 2.7–3.5 s to about 0.95 s on `/`. Blocking time is about 550–630 ms on `?demo=1` and 370 ms on `/`, mostly first layout and React hydration. Off-screen cards now use `content-visibility: auto`. Smaller fixes made after the run: a preconnect to `a.espncdn.com`, and resized logos for ESPN's `/guid/` paths too (one was 143 KB). Run Lighthouse again on production to confirm. axe-core (WCAG 2.1 A/AA + best practices) is clean on `?demo=1` at 1440 px and 390 px and on the live "no games" page. It found one real issue, now fixed: each game card was a single link whose `aria-label` replaced its visible text (WCAG 2.5.3). Cards now use a "stretched link" pattern. Logos go through ESPN's own resizer at 128 px (about 5 KB each instead of 38 KB), so `next/image` isn't needed.)_
 - [ ] The top 3 match your judgment in at least 8 of 10 spot checks. _(Needs a real game night. Tasks 1 and 2, the tuning pass and the busy-night demo capture, are still to do, and PRD open question #2 stays open until then.)_
 - [ ] The production URL and the `?demo=1` URL both work on a phone. _(Checked with mobile emulation at 390 px; still needs a real phone. Screen reader (Narrator) and Windows reduced-motion checks also still need to be done by hand. `useReducedMotion` is wired up.)_
 - [x] The README has a screenshot, live links and setup steps that work on a fresh Windows clone. _(Fresh clone in PowerShell: `npm install`, `npm test` (122 tests) and `npm run build` all pass. Also added: OG image, favicon/SVG/Apple icons, metadata, and a GitHub Actions CI workflow.)_

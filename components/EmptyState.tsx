@@ -1,15 +1,24 @@
+"use client";
+
 import Link from "next/link";
 import { LeagueBadge } from "./Badges";
 import { PlayIcon, TvOffIcon } from "./icons";
 import { BUTTON_PRIMARY, StatePanel } from "./StatePanel";
+import { useHydrated } from "@/hooks/useHydrated";
 import { dayLabel, timeParts } from "@/lib/format";
 import type { NextGame } from "@/lib/types";
 
 function NextGameCard({ game }: { game: NextGame }) {
+  // The time is shown in the viewer's time zone, which the server doesn't
+  // know: until hydration, hold the space with an invisible placeholder.
+  const hydrated = useHydrated();
   const start = new Date(game.startTime);
   if (Number.isNaN(start.getTime())) return null;
-  const { time, period } = timeParts(start);
-  const day = dayLabel(start, new Date());
+  const { time, period } = hydrated
+    ? timeParts(start)
+    : { time: "0:00", period: "PM" };
+  const day = hydrated ? dayLabel(start, new Date()) : "Today";
+  const hide = hydrated ? "" : " invisible";
   return (
     <div className="flex w-full items-center gap-4 rounded-lg border border-line bg-surface-2 p-4 text-left">
       <div className="flex min-w-0 flex-1 flex-col gap-1">
@@ -22,9 +31,9 @@ function NextGameCard({ game }: { game: NextGame }) {
         <span className="text-[17px] font-semibold text-ink-1">
           {game.label}
         </span>
-        <span className="text-[13px] text-ink-3">{day}</span>
+        <span className={`text-[13px] text-ink-3${hide}`}>{day}</span>
       </div>
-      <div className="flex flex-none flex-col items-end">
+      <div className={`flex flex-none flex-col items-end${hide}`}>
         <span className="font-display text-[34px] leading-[0.9] font-extrabold text-ink-1 tabular-nums">
           {time}
         </span>

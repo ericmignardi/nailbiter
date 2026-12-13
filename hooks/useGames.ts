@@ -38,13 +38,19 @@ export interface UseGames {
  * Polls /api/games every 30 s (NEXT_PUBLIC_REFRESH_MS). SWR pauses polling
  * while the tab is hidden, refreshes on focus, and keeps the previous data
  * when a refresh fails.
+ *
+ * `initialData` is the ranking the server rendered into the HTML. With it,
+ * the first render matches the server and there's no request on mount: the
+ * next one happens on the normal 30 s schedule (or on focus).
  */
-export function useGames(demo: boolean): UseGames {
+export function useGames(demo: boolean, initialData?: GamesResponse): UseGames {
   const key = demo ? "/api/games?demo=1" : "/api/games";
   const { data, error, isLoading, isValidating, mutate } = useSWR<
     GamesResponse,
     Error
   >(key, fetchGames, {
+    fallbackData: initialData,
+    revalidateOnMount: initialData === undefined,
     refreshInterval: REFRESH_MS,
     refreshWhenHidden: false,
     revalidateOnFocus: true,

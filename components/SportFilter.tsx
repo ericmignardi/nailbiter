@@ -1,6 +1,6 @@
 import { LEAGUE_IDS, LEAGUES } from "@/lib/leagues";
 import type { LeagueId } from "@/lib/types";
-import type { LeagueSelection } from "@/hooks/useSportFilter";
+import type { LeagueSelection } from "@/lib/league-filter";
 
 function Chip({
   label,

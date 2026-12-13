@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useSyncExternalStore } from "react";
 import { ReplayIcon, Spinner, WarningIcon } from "./icons";
 import { formatAgo } from "@/lib/format";
 
@@ -11,19 +11,23 @@ export type StatusBarState =
   | { kind: "refresh-failed" }
   | { kind: "failed" };
 
-/** Re-renders every `ms` so "Updated 12s ago" keeps counting. */
-function useNow(ms: number) {
-  const [now, setNow] = useState(() => Date.now());
-  useEffect(() => {
-    const id = setInterval(() => setNow(Date.now()), ms);
-    return () => clearInterval(id);
-  }, [ms]);
-  return now;
+function subscribeToClock(onTick: () => void) {
+  const id = setInterval(onTick, 1000);
+  return () => clearInterval(id);
+}
+/** Whole seconds, so repeated reads within a tick return the same value. */
+const readClock = () => Math.floor(Date.now() / 1000) * 1000;
+/** The server's clock isn't the viewer's: render no time until hydrated. */
+const readServerClock = () => null;
+
+/** The current time, ticking every second; null during server render and hydration. */
+function useNow(): number | null {
+  return useSyncExternalStore(subscribeToClock, readClock, readServerClock);
 }
 
 function Ago({ since, verb }: { since?: number; verb: string }) {
-  const now = useNow(1000);
-  if (since === undefined) return null;
+  const now = useNow();
+  if (since === undefined || now === null) return null;
   return (
     <>
       {" · "}

@@ -1,8 +1,6 @@
 "use client";
 
-import { useSearchParams } from "next/navigation";
-import { use, useEffect, useState, type ReactNode } from "react";
-import { browser } from "react-dom";
+import { useEffect, useState, type ReactNode } from "react";
 import { DemoBanner } from "./DemoBanner";
 import { EmptyState } from "./EmptyState";
 import { ErrorState } from "./ErrorState";
@@ -16,8 +14,9 @@ import { SportFilter } from "./SportFilter";
 import { StatusBar, type StatusBarState } from "./StatusBar";
 import { useGames } from "@/hooks/useGames";
 import { useSportFilter } from "@/hooks/useSportFilter";
+import type { LeagueSelection } from "@/lib/league-filter";
 import { rankMoves } from "@/lib/rank-changes";
-import type { ScoredGame } from "@/lib/types";
+import type { GamesResponse, ScoredGame } from "@/lib/types";
 
 const NO_GAMES: ScoredGame[] = [];
 /** Moved highlight: 1.6 s hold + 400 ms fade (design: Motion). */
@@ -48,7 +47,7 @@ function SkeletonBody() {
 
 const noop = () => {};
 
-/** Prerendered HTML and first paint, before the app runs in the browser. */
+/** The prerendered static shell, shown until the server streams the ranking. */
 export function AppLoading() {
   return (
     <Layout>
@@ -93,19 +92,22 @@ function useTopGameAnnouncement(top: ScoredGame | undefined) {
   return message;
 }
 
-export function NailbiterApp() {
-  // Browser-only: the saved filter lives in localStorage and the scores are
-  // fetched by the client, so the server sends the loading skeleton instead.
-  use(
-    browser(
-      "Reads the saved league filter and polls live scores in the browser.",
-    ),
+export function NailbiterApp({
+  demo,
+  initialData,
+  initialLeagues,
+}: {
+  demo: boolean;
+  /** The ranking the server rendered; undefined if it couldn't get one. */
+  initialData?: GamesResponse;
+  /** The saved filter, read by the server from its cookie. */
+  initialLeagues?: LeagueSelection;
+}) {
+  const filter = useSportFilter(initialLeagues);
+  const { data, error, isLoading, isValidating, lastUpdated, retry } = useGames(
+    demo,
+    initialData,
   );
-
-  const demo = useSearchParams().get("demo") === "1";
-  const filter = useSportFilter();
-  const { data, error, isLoading, isValidating, lastUpdated, retry } =
-    useGames(demo);
   const [howOpen, setHowOpen] = useState(false);
 
   const all = data?.games ?? NO_GAMES;

@@ -53,6 +53,7 @@ All league constants live in [`lib/leagues.ts`](lib/leagues.ts). The full spec i
 |---|---|
 | Framework | Next.js (App Router), React, TypeScript |
 | Styling | Tailwind CSS |
+| Rendering | The first ranking is rendered on the server and streamed into a prerendered shell (Next.js partial prerendering), then the browser takes over |
 | Client data | SWR (30 s polling) |
 | Animation | motion |
 | Tests | Vitest |
@@ -60,7 +61,7 @@ All league constants live in [`lib/leagues.ts`](lib/leagues.ts). The full spec i
 | CI | GitHub Actions: lint, typecheck and tests on every push |
 | Data | ESPN public scoreboard JSON (unofficial, no key) |
 
-How a request flows: `browser → /api/games → fetch 5 ESPN scoreboards in parallel → adapter → scoreGame → rank → JSON`. The architecture is described in [PLAN.md](docs/PLAN.md).
+How a request flows: the page's first HTML already holds the ranking (`page → getRankedGames → fetch 5 ESPN scoreboards in parallel → adapter → scoreGame → rank`), so the "Watch this now" card shows without waiting for JavaScript. After that the browser polls `/api/games`, which runs the same pipeline and returns JSON. The architecture is described in [PLAN.md](docs/PLAN.md).
 
 ## Prerequisites (Windows)
 
