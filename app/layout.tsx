@@ -14,10 +14,32 @@ const barlow = Barlow_Condensed({
   weight: ["600", "700", "800"],
 });
 
+const description =
+  "Which game should you watch right now? Live NFL, NBA, NHL and college games ranked 0–100 by how close, how late and how big they are.";
+
 export const metadata: Metadata = {
-  title: "Nailbiter",
-  description:
-    "Which game should you watch right now? Live games ranked by watchability.",
+  // Resolves the Open Graph image to an absolute URL. Vercel sets this for
+  // production; preview and local builds fall back to the public URL.
+  metadataBase: new URL(
+    process.env.VERCEL_PROJECT_PRODUCTION_URL
+      ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
+      : "https://nailbiter.vercel.app",
+  ),
+  title: "Nailbiter: which game should you watch right now?",
+  description,
+  applicationName: "Nailbiter",
+  openGraph: {
+    type: "website",
+    siteName: "Nailbiter",
+    title: "Nailbiter: which game should you watch right now?",
+    description,
+    url: "/",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Nailbiter: which game should you watch right now?",
+    description,
+  },
 };
 
 export const viewport: Viewport = {

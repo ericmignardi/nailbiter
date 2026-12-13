@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   adaptEvent,
   adaptScoreboard,
+  espnLogoUrl,
   isChampionshipNote,
   mapStatus,
 } from "@/lib/espn/adapter";
@@ -86,7 +87,8 @@ describe("adapter: real captures", () => {
       id: "4",
       abbr: "CIN",
       shortName: "Bengals",
-      logoUrl: "https://a.espncdn.com/i/teamlogos/nfl/500/scoreboard/cin.png",
+      logoUrl:
+        "https://a.espncdn.com/combiner/i?img=/i/teamlogos/nfl/500/scoreboard/cin.png&w=128&h=128",
       score: 0,
       record: "8-4",
     });
@@ -400,6 +402,19 @@ describe("adapter: messy input", () => {
     expect(g?.espnUrl).toBeUndefined();
     expect(g?.home.logoUrl).toBeUndefined();
     expect(g?.away.logoUrl).toBeUndefined();
+  });
+
+  it("routes ESPN CDN logos through ESPN's resizer and leaves other ESPN URLs alone", () => {
+    expect(
+      espnLogoUrl("https://a.espncdn.com/i/teamlogos/ncaa/500/356.png"),
+    ).toBe(
+      "https://a.espncdn.com/combiner/i?img=/i/teamlogos/ncaa/500/356.png&w=128&h=128",
+    );
+    expect(espnLogoUrl("https://www.espn.com/logo.png")).toBe(
+      "https://www.espn.com/logo.png",
+    );
+    expect(espnLogoUrl("http://a.espncdn.com/i/x.png")).toBeUndefined();
+    expect(espnLogoUrl(undefined)).toBeUndefined();
   });
 
   it("dedupes broadcast names and maps season types", () => {

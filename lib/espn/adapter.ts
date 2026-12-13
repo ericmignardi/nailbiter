@@ -62,6 +62,29 @@ function espnHttpsUrl(value: string | undefined): string | undefined {
   }
 }
 
+/** Logos are shown at 30–44 px, so 128 px covers a 3× screen. */
+const LOGO_PX = 128;
+
+/**
+ * ESPN's logos are 500 px PNGs (~40 KB). Route ESPN CDN images through ESPN's
+ * own resizer ("combiner") so each one is ~5 KB, with no image-optimization
+ * cost on our side. Anything else falls back to the plain allowlisted URL.
+ */
+export function espnLogoUrl(value: string | undefined): string | undefined {
+  const safe = espnHttpsUrl(value);
+  if (!safe) return undefined;
+  const url = new URL(safe);
+  if (url.hostname !== "a.espncdn.com" || !url.pathname.startsWith("/i/")) {
+    return safe;
+  }
+  const params = new URLSearchParams({
+    img: url.pathname,
+    w: String(LOGO_PX),
+    h: String(LOGO_PX),
+  });
+  return `https://a.espncdn.com/combiner/i?${params.toString().replace(/%2F/g, "/")}`;
+}
+
 function adaptTeam(c: EspnCompetitor): Team | null {
   const t = c.team;
   if (!t) return null;
@@ -76,7 +99,7 @@ function adaptTeam(c: EspnCompetitor): Team | null {
     id,
     abbr,
     shortName: t.shortDisplayName ?? t.name ?? t.displayName ?? abbr,
-    logoUrl: espnHttpsUrl(t.logo),
+    logoUrl: espnLogoUrl(t.logo),
     score: toNumber(c.score),
     record: overall?.summary || undefined,
   };

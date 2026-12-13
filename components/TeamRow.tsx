@@ -14,7 +14,8 @@ function TeamLogo({ team, size }: { team: Team; size: number }) {
       aria-hidden="true"
     >
       {team.logoUrl && !failed ? (
-        // Plain <img>: logos load straight from ESPN's CDN (Phase 4 decides on next/image).
+        // Plain <img> with a fixed size: the adapter already points logos at
+        // ESPN's resizer (128 px, ~5 KB), so next/image would add nothing.
         // eslint-disable-next-line @next/next/no-img-element
         <img
           src={team.logoUrl}

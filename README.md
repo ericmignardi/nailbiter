@@ -1,10 +1,18 @@
 # Nailbiter 🏈🏀🏒
 
+[![CI](https://github.com/ericmignardi/nailbiter/actions/workflows/ci.yml/badge.svg)](https://github.com/ericmignardi/nailbiter/actions/workflows/ci.yml)
+
 **Which game should you watch right now?** Nailbiter ranks every live NFL, NBA, NHL, college football and men's college basketball game by a 0–100 **watchability score** based on how close the game is, how late it is, and how much it matters. You open it and know which channel to switch to.
 
-> Live: https://nailbiter.vercel.app · Demo (works any time): https://nailbiter.vercel.app/?demo=1
->
-> _Screenshot / GIF goes here._
+**Live:** https://nailbiter.vercel.app · **Demo (works any time):** https://nailbiter.vercel.app/?demo=1
+
+<p align="center">
+  <img src="docs/screenshots/desktop.webp" alt="Nailbiter on desktop: a tied NHL game in overtime as the 'Watch this now' hero card with a watchability of 100, then ranked cards for an NBA and a college basketball game in overtime." width="68%">
+  &nbsp;
+  <img src="docs/screenshots/mobile.webp" alt="Nailbiter on a phone: the same hero card stacked vertically, with the league filter chips scrolling sideways above it." width="26%">
+</p>
+
+<sub>Screenshots are from demo mode (`?demo=1`), which replays a saved game night.</sub>
 
 ## Features
 
@@ -28,6 +36,15 @@ score = min(100, 100 × Closeness × Lateness × Importance + OvertimeBonus)
 - **Importance:** regular season ×1.0, postseason ×1.2, championship ×1.4.
 - **Overtime:** +10.
 
+**Two worked examples** (numbers from the real `scoreGame`):
+
+| Game | Closeness | Lateness | Importance | Score |
+|---|---|---|---|---|
+| NFL playoff, tied 20–20, 1:00 left in the 4th | 1.00 | 0.98 | ×1.2 | **100** (raw 117, capped) |
+| NFL regular season, 31–10 at halftime | 0.00 | 0.48 | ×1.0 | **0** (a 3-possession lead is past the allowance) |
+
+The app's **How scores work** dialog walks through the same formula with live numbers.
+
 All league constants live in [`lib/leagues.ts`](lib/leagues.ts). The full spec is in [PRD.md §8](docs/PRD.md#8-scoring-model).
 
 ## Tech stack
@@ -40,6 +57,7 @@ All league constants live in [`lib/leagues.ts`](lib/leagues.ts). The full spec i
 | Animation | motion |
 | Tests | Vitest |
 | Hosting | Vercel (Hobby), with the API response cached on Vercel's CDN for 20 s |
+| CI | GitHub Actions: lint, typecheck and tests on every push |
 | Data | ESPN public scoreboard JSON (unofficial, no key) |
 
 How a request flows: `browser → /api/games → fetch 5 ESPN scoreboards in parallel → adapter → scoreGame → rank → JSON`. The architecture is described in [PLAN.md](docs/PLAN.md).
@@ -62,7 +80,7 @@ git --version
 ## Setup and run
 
 ```powershell
-git clone https://github.com/<you>/nailbiter.git
+git clone https://github.com/ericmignardi/nailbiter.git
 cd nailbiter
 npm install
 Copy-Item .env.example .env.local   # optional; every value has a default
@@ -114,7 +132,8 @@ lib/
 fixtures/       Real ESPN snapshots for tests (espn/) and demo mode (demo/)
 scripts/        capture-fixtures.mjs
 tests/          Vitest specs
-docs/           Kickoff decision log
+docs/           PRD, plan, design reference, screenshots, kickoff decision log
+.github/        CI workflow
 ```
 
 ## Deploying
@@ -126,7 +145,7 @@ docs/           Kickoff decision log
 ## Limitations and disclaimer
 
 - Data comes from **ESPN's public, unofficial endpoints. Nailbiter is not affiliated with ESPN.** The endpoints may change without notice. All ESPN-specific code is in `lib/espn/`, so switching providers is a change to one module.
-- Team logos are loaded from ESPN's CDN and are not stored in this repo.
+- Team logos are loaded from ESPN's CDN (through ESPN's own image resizer, at 128 px) and are not stored in this repo.
 - The MVP doesn't include MLB, soccer or women's leagues (see the v2 list in [PRD.md](docs/PRD.md#7-feature-list-by-priority)).
 - No betting or gambling features.
 
