@@ -195,11 +195,11 @@ Each phase ends with something that runs. You can stop after any phase and still
 8. Broadcast names and the "Open on ESPN" link (`target="_blank" rel="noopener noreferrer"`) on each card.
 
 **Done when**
-- [ ] Opening the site during live games shows a hero card plus ranked cards with scores, reasons, networks and heat meters.
-- [ ] Filtering works, the counts are correct, and the selection survives a reload.
-- [ ] Leaving the tab open shows refreshes every 30 s and animated reordering.
-- [ ] Each state can be reached and looks right: loading, no live games, filtered empty, partial error, total error (test by blocking the network in DevTools), and demo banner.
-- [ ] The dialog opens and closes with the keyboard, and focus returns to where it was.
+- [ ] Opening the site during live games shows a hero card plus ranked cards with scores, reasons, networks and heat meters. _(Checked on `?demo=1` at 320, 390 and 1440 px against the design artboards. Nothing was live during the build, so check again during real games.)_
+- [x] Filtering works, the counts are correct, and the selection survives a reload. _(Checked in headless Edge: `aria-pressed`, card count and `nailbiter:leagues` all update, and the selection is restored after a reload.)_
+- [ ] Leaving the tab open shows refreshes every 30 s and animated reordering. _(Polling and the "Updated Ns ago" counter are wired up. The reorder animation and the ▲N "moved" highlight need a real game night, because the demo data doesn't change between refreshes.)_
+- [ ] Each state can be reached and looks right: loading, no live games, filtered empty, partial error, total error (test by blocking the network in DevTools), and demo banner. _(Loading, no live games, total error, refresh failed and demo were checked in the browser. Filtered empty and partial error compile and follow the design, but weren't seen: the demo has no league at 0, and a league failure happens on the server.)_
+- [x] The dialog opens and closes with the keyboard, and focus returns to where it was. _(Native `<dialog>` with `showModal()`: Enter opens it, Tab stays inside, Esc closes it, and focus returns to "How scores work".)_
 
 ---
 

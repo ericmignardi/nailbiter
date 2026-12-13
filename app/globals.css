@@ -1,23 +1,169 @@
 @import "tailwindcss";
 
-/* Dark only. Full design tokens arrive in Phase 3. */
+/*
+ * Design tokens from docs/design/system/Tokens.dc.html. Dark only: neutral
+ * greys everywhere, so the heat scale is the one hot accent.
+ */
+@theme {
+  --color-bg: #0b0c0e;
+  --color-surface-1: #141619;
+  --color-surface-2: #1d2024;
+  --color-surface-3: #272b31;
+  --color-line: #2c3037;
+  --color-line-control: #626a75;
+  --color-ink-1: #f3f4f6;
+  --color-ink-2: #b4bac3;
+  --color-ink-3: #8f96a0;
+
+  /* Heat scale: cold 0–24, warm 25–49, hot 50–69, heated 70–89, nailbiter 90–100. */
+  --color-heat-1: #8f96a0;
+  --color-heat-2: #f5b73d;
+  --color-heat-3: #ff922e;
+  --color-heat-4: #ff6a33;
+  --color-heat-5: #ff4b45;
+
+  --color-league-nfl: #8fa8e0;
+  --color-league-nfl-bg: #232a3a;
+  --color-league-nba: #b59ae6;
+  --color-league-nba-bg: #2a2538;
+  --color-league-nhl: #6cc4cc;
+  --color-league-nhl-bg: #1c3034;
+  --color-league-cfb: #8cc98a;
+  --color-league-cfb-bg: #213025;
+  --color-league-cbb: #e0a3c8;
+  --color-league-cbb-bg: #322632;
+
+  --color-live: #5fd08a;
+  --color-live-bg: #17291f;
+  --color-warn: #f5d14a;
+  --color-warn-bg: #2a2716;
+  --color-error: #ff7a7a;
+  --color-error-bg: #2c1c1e;
+  --color-demo: #6fa8ff;
+  --color-demo-bg: #16233a;
+
+  --font-display: var(--font-barlow), "Arial Narrow", sans-serif;
+  --font-sans: var(--font-inter), system-ui, -apple-system, sans-serif;
+
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-xl: 20px;
+
+  --shadow-raised: 0 16px 40px rgba(0, 0, 0, 0.45);
+  --shadow-dialog: 0 24px 64px rgba(0, 0, 0, 0.6);
+  --shadow-moved: 0 0 0 6px rgba(245, 183, 61, 0.16);
+
+  --ease-snap: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
 :root {
-  --background: #0a0a0b;
-  --foreground: #f4f4f5;
-  --muted: #a1a1aa;
   color-scheme: dark;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --color-muted: var(--muted);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+body {
+  background: var(--color-bg);
+  color: var(--color-ink-1);
+  font-family: var(--font-sans);
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: var(--font-sans), system-ui, sans-serif;
+/* Focus: 2 px white ring with a 2 px gap, on everything interactive. */
+:focus-visible {
+  outline: 2px solid #ffffff;
+  outline-offset: 2px;
+}
+
+/* Live dot pulse: 1.6 s loop, the dot itself never changes size. */
+@keyframes nb-pulse {
+  0% {
+    box-shadow: 0 0 0 0 rgba(95, 208, 138, 0.55);
+  }
+  70% {
+    box-shadow: 0 0 0 8px rgba(95, 208, 138, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(95, 208, 138, 0);
+  }
+}
+.nb-pulse {
+  animation: nb-pulse 1.6s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+
+/* Skeleton shimmer: one 480 px band sweeping every shape in sync. */
+@keyframes nb-shimmer {
+  0% {
+    background-position: -240px 0;
+  }
+  100% {
+    background-position: 240px 0;
+  }
+}
+.nb-sk {
+  background-color: var(--color-surface-3);
+  background-image: linear-gradient(
+    90deg,
+    #272b31 0,
+    #32373e 50%,
+    #272b31 100%
+  );
+  background-size: 480px 100%;
+  background-attachment: fixed;
+  animation: nb-shimmer 1.4s linear infinite;
+}
+
+@keyframes nb-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.nb-spin {
+  animation: nb-spin 1s linear infinite;
+}
+
+/* "How scores work": a bottom sheet on phones, a centered dialog on desktop. */
+html:has(.nb-dialog[open]) {
+  overflow: hidden;
+}
+@keyframes nb-sheet-in {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+}
+@keyframes nb-dialog-in {
+  from {
+    opacity: 0;
+    transform: scale(0.98);
+  }
+}
+@keyframes nb-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+.nb-dialog[open] {
+  animation: nb-sheet-in 240ms var(--ease-snap);
+}
+.nb-dialog[open]::backdrop {
+  background: rgba(0, 0, 0, 0.7);
+  animation: nb-fade-in 160ms ease-out;
+}
+@media (min-width: 768px) {
+  .nb-dialog[open] {
+    animation-name: nb-dialog-in;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nb-pulse,
+  .nb-sk,
+  .nb-spin {
+    animation: none !important;
+  }
+  .nb-sk {
+    background-image: none;
+  }
+  .nb-dialog[open] {
+    animation: nb-fade-in 120ms ease-out;
+  }
 }

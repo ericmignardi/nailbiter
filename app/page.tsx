@@ -1,10 +1,17 @@
+import { Suspense } from "react";
+import { Footer } from "@/components/Footer";
+import { AppLoading, NailbiterApp } from "@/components/NailbiterApp";
+import { REFRESH_MS } from "@/lib/config";
+
+// The page shell is prerendered. The app itself runs only in the browser
+// (it suspends on the server), so the prerendered HTML is the loading skeleton.
 export default function Home() {
   return (
-    <main className="flex flex-1 flex-col items-center justify-center gap-3 px-6 text-center">
-      <h1 className="text-5xl font-bold tracking-tight">Nailbiter</h1>
-      <p className="text-lg text-muted">
-        Which game should you watch right now? Coming soon.
-      </p>
-    </main>
+    <>
+      <Suspense fallback={<AppLoading />}>
+        <NailbiterApp />
+      </Suspense>
+      <Footer refreshSeconds={Math.round(REFRESH_MS / 1000)} />
+    </>
   );
 }

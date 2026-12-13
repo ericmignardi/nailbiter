@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Exported design reference (vendored runtime + generated HTML), not app code.
+    "docs/design/**",
   ]),
 ]);
 

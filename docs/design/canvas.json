@@ -1,0 +1,312 @@
+{
+  "artboards": [
+    {
+      "file": "Main.dc.html",
+      "x": 0,
+      "y": 0,
+      "w": 1440,
+      "h": 900,
+      "title": "Nailbiter · cover",
+      "page": "overview"
+    },
+    {
+      "file": "mobile/01-Main.dc.html",
+      "x": 0,
+      "y": 0,
+      "w": 390,
+      "h": 2805,
+      "title": "M01 · Live rankings (full scroll)",
+      "page": "mobile"
+    },
+    {
+      "file": "mobile/02-Loading.dc.html",
+      "x": 470,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "M02 · Loading",
+      "page": "mobile"
+    },
+    {
+      "file": "mobile/03-No-live.dc.html",
+      "x": 940,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "M03 · No live games",
+      "page": "mobile"
+    },
+    {
+      "file": "mobile/04-Filtered-empty.dc.html",
+      "x": 1410,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "M04 · Filtered empty",
+      "page": "mobile"
+    },
+    {
+      "file": "mobile/05-Partial-error.dc.html",
+      "x": 1880,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "M05 · Partial error",
+      "page": "mobile"
+    },
+    {
+      "file": "mobile/06-Full-error.dc.html",
+      "x": 2350,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "M06 · Full error",
+      "page": "mobile"
+    },
+    {
+      "file": "mobile/07-Refresh-failed.dc.html",
+      "x": 2820,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "M07 · Refresh failed",
+      "page": "mobile"
+    },
+    {
+      "file": "mobile/08-Demo.dc.html",
+      "x": 3290,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "M08 · Demo mode",
+      "page": "mobile"
+    },
+    {
+      "file": "mobile/09-How-scores-work.dc.html",
+      "x": 3760,
+      "y": 0,
+      "w": 390,
+      "h": 1240,
+      "title": "M09 · How scores work",
+      "page": "mobile"
+    },
+    {
+      "file": "mobile/10-Reorder.dc.html",
+      "x": 4230,
+      "y": 0,
+      "w": 1314,
+      "h": 1294,
+      "title": "M10 · Reorder moment (storyboard)",
+      "page": "mobile"
+    },
+    {
+      "file": "desktop/01-Main.dc.html",
+      "x": 0,
+      "y": 0,
+      "w": 1440,
+      "h": 1556,
+      "title": "D01 · Live rankings (full page)",
+      "page": "desktop"
+    },
+    {
+      "file": "desktop/02-Loading.dc.html",
+      "x": 1520,
+      "y": 0,
+      "w": 1440,
+      "h": 900,
+      "title": "D02 · Loading",
+      "page": "desktop"
+    },
+    {
+      "file": "desktop/03-No-live.dc.html",
+      "x": 3040,
+      "y": 0,
+      "w": 1440,
+      "h": 900,
+      "title": "D03 · No live games",
+      "page": "desktop"
+    },
+    {
+      "file": "desktop/04-Filtered-empty.dc.html",
+      "x": 4560,
+      "y": 0,
+      "w": 1440,
+      "h": 900,
+      "title": "D04 · Filtered empty",
+      "page": "desktop"
+    },
+    {
+      "file": "desktop/05-Partial-error.dc.html",
+      "x": 6080,
+      "y": 0,
+      "w": 1440,
+      "h": 900,
+      "title": "D05 · Partial error",
+      "page": "desktop"
+    },
+    {
+      "file": "desktop/06-Full-error.dc.html",
+      "x": 0,
+      "y": 1936,
+      "w": 1440,
+      "h": 900,
+      "title": "D06 · Full error",
+      "page": "desktop"
+    },
+    {
+      "file": "desktop/07-Refresh-failed.dc.html",
+      "x": 1520,
+      "y": 1936,
+      "w": 1440,
+      "h": 900,
+      "title": "D07 · Refresh failed",
+      "page": "desktop"
+    },
+    {
+      "file": "desktop/08-Demo.dc.html",
+      "x": 3040,
+      "y": 1936,
+      "w": 1440,
+      "h": 900,
+      "title": "D08 · Demo mode",
+      "page": "desktop"
+    },
+    {
+      "file": "desktop/09-How-scores-work.dc.html",
+      "x": 4560,
+      "y": 1936,
+      "w": 1440,
+      "h": 900,
+      "title": "D09 · How scores work",
+      "page": "desktop"
+    },
+    {
+      "file": "desktop/10-Reorder.dc.html",
+      "x": 6080,
+      "y": 1936,
+      "w": 1440,
+      "h": 1205,
+      "title": "D10 · Reorder moment (annotated frame)",
+      "page": "desktop"
+    },
+    {
+      "file": "system/Components-1.dc.html",
+      "x": 0,
+      "y": 0,
+      "w": 1440,
+      "h": 1281,
+      "title": "Components · atoms",
+      "page": "system"
+    },
+    {
+      "file": "system/Components-2.dc.html",
+      "x": 1520,
+      "y": 0,
+      "w": 1440,
+      "h": 2537,
+      "title": "Components · cards, buttons, states",
+      "page": "system"
+    },
+    {
+      "file": "system/Tokens.dc.html",
+      "x": 3040,
+      "y": 0,
+      "w": 1440,
+      "h": 1901,
+      "title": "Design tokens",
+      "page": "system"
+    },
+    {
+      "file": "system/Motion.dc.html",
+      "x": 4560,
+      "y": 0,
+      "w": 1440,
+      "h": 891,
+      "title": "Motion notes",
+      "page": "system"
+    }
+  ],
+  "annotations": [
+    {
+      "id": "ov",
+      "x": 0,
+      "y": -300,
+      "w": 240,
+      "maxW": 1440,
+      "text": "Nailbiter · design",
+      "kind": "title1",
+      "page": "overview"
+    },
+    {
+      "id": "ovs",
+      "x": 1520,
+      "y": 0,
+      "w": 420,
+      "text": "Pages\n• Mobile (390): screens 1–10\n• Desktop (1440): screens 1–10\n• System: components, tokens, motion\n\nScreens: 1 Live rankings · 2 Loading · 3 No live games · 4 Filtered empty · 5 Partial error · 6 Full error · 7 Refresh failed · 8 Demo · 9 How scores work · 10 Reorder moment.\n\nSample scores are computed with the PRD formula.",
+      "fill": "gray",
+      "page": "overview"
+    },
+    {
+      "id": "mt",
+      "x": 0,
+      "y": -300,
+      "w": 240,
+      "maxW": 5544,
+      "text": "Mobile · 390 × 844",
+      "kind": "title1",
+      "page": "mobile"
+    },
+    {
+      "id": "dt",
+      "x": 0,
+      "y": -300,
+      "w": 240,
+      "maxW": 7520,
+      "text": "Desktop · 1440 × 900 · screens 1–5",
+      "kind": "title1",
+      "page": "desktop"
+    },
+    {
+      "id": "dt2",
+      "x": 0,
+      "y": 1636,
+      "w": 240,
+      "maxW": 7520,
+      "text": "Desktop · screens 6–10",
+      "kind": "title1",
+      "page": "desktop"
+    },
+    {
+      "id": "st",
+      "x": 0,
+      "y": -300,
+      "w": 240,
+      "maxW": 5920,
+      "text": "System · components, tokens, motion",
+      "kind": "title1",
+      "page": "system"
+    }
+  ],
+  "launch": {
+    "view": "canvas",
+    "page": "overview"
+  },
+  "pages": [
+    {
+      "id": "overview",
+      "name": "Overview"
+    },
+    {
+      "id": "mobile",
+      "name": "Mobile"
+    },
+    {
+      "id": "desktop",
+      "name": "Desktop"
+    },
+    {
+      "id": "system",
+      "name": "System"
+    }
+  ]
+}
