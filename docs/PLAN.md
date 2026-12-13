@@ -218,10 +218,10 @@ Each phase ends with something that runs. You can stop after any phase and still
 8. Push to `main`, confirm the Vercel production deploy, and test on a real phone.
 
 **Done when**
-- [ ] Lighthouse mobile: Performance ≥ 90 and Accessibility ≥ 90.
-- [ ] The top 3 match your judgment in at least 8 of 10 spot checks.
-- [ ] The production URL and the `?demo=1` URL both work on a phone.
-- [ ] The README has a screenshot, live links and setup steps that work on a fresh Windows clone.
+- [ ] Lighthouse mobile: Performance ≥ 90 and Accessibility ≥ 90. _(Not run yet. axe-core (WCAG 2.1 A/AA + best practices) is clean on `?demo=1` at 1440 px and 390 px and on the live "no games" page. It found one real issue, now fixed: each game card was a single link whose `aria-label` replaced its visible text (WCAG 2.5.3). Cards now use a "stretched link" pattern. Logos go through ESPN's own resizer at 128 px (about 5 KB each instead of 38 KB), so `next/image` isn't needed.)_
+- [ ] The top 3 match your judgment in at least 8 of 10 spot checks. _(Needs a real game night. Tasks 1 and 2, the tuning pass and the busy-night demo capture, are still to do, and PRD open question #2 stays open until then.)_
+- [ ] The production URL and the `?demo=1` URL both work on a phone. _(Checked with mobile emulation at 390 px; still needs a real phone. Screen reader (Narrator) and Windows reduced-motion checks also still need to be done by hand. `useReducedMotion` is wired up.)_
+- [x] The README has a screenshot, live links and setup steps that work on a fresh Windows clone. _(Fresh clone in PowerShell: `npm install`, `npm test` (122 tests) and `npm run build` all pass. Also added: OG image, favicon/SVG/Apple icons, metadata, and a GitHub Actions CI workflow.)_
 
 ---
 
