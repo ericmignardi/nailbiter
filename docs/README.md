@@ -1,0 +1,137 @@
+# Nailbiter 🏈🏀🏒
+
+**Which game should you watch right now?** Nailbiter ranks every live NFL, NBA, NHL, college football and men's college basketball game by a 0–100 **watchability score** based on how close the game is, how late it is, and how much it matters. You open it and know which channel to switch to.
+
+> Live: _add Vercel URL_ · Demo (works any time): _add URL_`?demo=1`
+>
+> _Screenshot / GIF goes here._
+
+## Features
+
+- Live games across 5 leagues, ranked, with a "Watch this now" hero card
+- A plain-language reason for each score ("One-possession game · 4th qtr, 2:14 left · Playoff")
+- League filter chips, saved in your browser
+- Refreshes every 30 seconds, and cards animate into their new order
+- TV networks on each card and a link to the game on ESPN
+- Demo mode that replays a saved busy night, for off-hours
+- Handles errors gracefully: if one league's feed fails, the others still show
+- Dark theme, mobile-first, WCAG 2.1 AA
+
+## How the score works
+
+```
+score = min(100, 100 × Closeness × Lateness × Importance + OvertimeBonus)
+```
+
+- **Closeness:** the margin converted into sport-specific "possessions" (football 8 pts, basketball 3, hockey 1 goal). Bigger leads are more acceptable early in a game.
+- **Lateness:** `0.3 + 0.7 × elapsed²`, so the end of the game matters most.
+- **Importance:** regular season ×1.0, postseason ×1.2, championship ×1.4.
+- **Overtime:** +10.
+
+All league constants live in [`lib/leagues.ts`](lib/leagues.ts). The full spec is in [PRD.md §8](PRD.md#8-scoring-model).
+
+## Tech stack
+
+| | |
+|---|---|
+| Framework | Next.js (App Router), React, TypeScript |
+| Styling | Tailwind CSS |
+| Client data | SWR (30 s polling) |
+| Animation | motion |
+| Tests | Vitest |
+| Hosting | Vercel (Hobby), with the API response cached on Vercel's CDN for 20 s |
+| Data | ESPN public scoreboard JSON (unofficial, no key) |
+
+How a request flows: `browser → /api/games → fetch 5 ESPN scoreboards in parallel → adapter → scoreGame → rank → JSON`. The architecture is described in [PLAN.md](PLAN.md).
+
+## Prerequisites (Windows)
+
+- **Node.js 22 or newer.** 24 LTS is recommended. Install from https://nodejs.org or with `winget install OpenJS.NodeJS.LTS`.
+- **Git:** `winget install Git.Git`
+- **VS Code** (recommended extensions: ESLint, Tailwind CSS IntelliSense, Vitest)
+- Optionally, a Vercel account for deploying. Nothing else is needed: no database and no API keys.
+
+Check your setup in PowerShell:
+
+```powershell
+node -v   # v22.x or newer
+npm -v
+git --version
+```
+
+## Setup and run
+
+```powershell
+git clone https://github.com/<you>/nailbiter.git
+cd nailbiter
+npm install
+Copy-Item .env.example .env.local   # optional; every value has a default
+npm run dev
+```
+
+Then open:
+- http://localhost:3000: live rankings
+- http://localhost:3000/?demo=1: demo mode
+- http://localhost:3000/api/games: the raw ranked JSON
+
+## Environment variables
+
+Nothing is required. These optional settings go in `.env.local`:
+
+| Variable | Default | Purpose |
+|---|---|---|
+| `NEXT_PUBLIC_REFRESH_MS` | `30000` | How often the browser checks for new data, in milliseconds |
+| `API_CACHE_SECONDS` | `20` | `s-maxage` on `/api/games` (how long the CDN caches it) |
+| `ESPN_TIMEOUT_MS` | `4000` | Timeout for each league's request to ESPN |
+
+## Scripts
+
+| Command | What it does |
+|---|---|
+| `npm run dev` | Start the dev server on http://localhost:3000 |
+| `npm run build` | Production build |
+| `npm start` | Serve the production build |
+| `npm run lint` | ESLint |
+| `npm run typecheck` | `tsc --noEmit` |
+| `npm test` | Run the Vitest suite once |
+| `npm run test:watch` | Vitest in watch mode |
+| `npm run fixtures:capture` | Save the current ESPN scoreboards to `fixtures/espn/` |
+| `npm run fixtures:capture -- --demo` | Save them to `fixtures/demo/` (the demo-mode data) |
+
+All scripts run in PowerShell or cmd. None of them need bash or WSL.
+
+## Project structure
+
+```
+app/            Next.js pages and the /api/games route
+components/     UI components (HeroCard, GameCard, HeatMeter, SportFilter, states...)
+hooks/          useGames (SWR polling), useSportFilter (localStorage)
+lib/
+  leagues.ts    Per-league config: periods, clock, scoring constants
+  games.ts      Pipeline: source → adapter → score → rank
+  espn/         The only code that knows about ESPN (fetch + adapter)
+  scoring/      Pure scoring, elapsed time, reasons, ranking
+fixtures/       Real ESPN snapshots for tests (espn/) and demo mode (demo/)
+scripts/        capture-fixtures.mjs
+tests/          Vitest specs
+docs/           Kickoff decision log
+```
+
+## Deploying
+
+1. Push the repo to GitHub.
+2. In Vercel, go to **Add New → Project**, import the repo and accept the defaults (Next.js is detected automatically).
+3. Every push to `main` deploys to production, and other branches get preview URLs.
+
+## Limitations and disclaimer
+
+- Data comes from **ESPN's public, unofficial endpoints. Nailbiter is not affiliated with ESPN.** The endpoints may change without notice. All ESPN-specific code is in `lib/espn/`, so switching providers is a change to one module.
+- Team logos are loaded from ESPN's CDN and are not stored in this repo.
+- The MVP doesn't include MLB, soccer or women's leagues (see the v2 list in [PRD.md](PRD.md#7-feature-list-by-priority)).
+- No betting or gambling features.
+
+## Docs
+
+- [PRD.md](PRD.md): requirements, user stories, scoring model, data model
+- [PLAN.md](PLAN.md): architecture and phased build plan
+- [DESIGN-PROMPT.md](DESIGN-PROMPT.md): prompt for creating the UI design
