@@ -120,7 +120,7 @@ _As a user, I want the app to keep working when part of the data fails._
 | "How scores work" dialog | MVP | US-8 |
 | Partial or total error handling | MVP | US-9 |
 | Accessibility and responsive layout | MVP | US-10 |
-| MLB (formula based on inning, outs and runners) | v2 | — |
+| MLB (formula based on inning, outs and runners) | v2 · **done** | — |
 | Soccer (clock counts up, draws, stoppage time) | v2 | — |
 | WNBA / NCAAW (config only) | v2 | — |
 | "Tonight" pre-game rankings | v2 | — |
@@ -153,6 +153,9 @@ score = min(100, round(raw))
 | NBA | 4 × 12:00 | 3 | 6 | 2.5 |
 | NCAAM | 2 × 20:00 | 3 | 6 | 2.5 |
 | NHL | 3 × 20:00 | 1 | 3 | 2 |
+| MLB (v2) | 9 innings × 6 outs | 1 | 6 | 3 |
+
+**Baseball (v2).** No clock: `elapsed` is outs recorded ÷ 54, using the inning half (top, middle, bottom, end) and the outs. Extra innings count as overtime. Before closeness is worked out, runners on base for a trailing team that is batting come off the lead (each one can score on a single swing), so a 3-run lead with the bases loaded is a one-run game. "World Series" in the event notes marks a championship. Reasons read "Tying run on base", "Tying run at the plate", "One-run game", "Bottom 9th · 2 outs" and "Extra innings · Bot 10th".
 
 **Reasons** come from the same parts, e.g. closeness 1 gives "Tied" or "One-possession game", lateness above 0.8 gives "4th qtr, 2:14 left", importance gives "Playoff" or "Championship", and the bonus gives "Overtime".
 

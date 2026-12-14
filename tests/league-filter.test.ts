@@ -19,14 +19,15 @@ describe("league filter cookie", () => {
   });
 
   it("drops unknown ids and puts the rest in display order", () => {
-    expect(parseLeaguesCookie("ncaam.mlb.nfl.<script>")).toEqual([
+    expect(parseLeaguesCookie("ncaam.wnba.mlb.nfl.<script>")).toEqual([
       "nfl",
+      "mlb",
       "ncaam",
     ]);
   });
 
   it("collapses every league to All", () => {
-    expect(parseLeaguesCookie("nfl.nba.nhl.ncaaf.ncaam")).toEqual([]);
+    expect(parseLeaguesCookie("nfl.nba.nhl.mlb.ncaaf.ncaam")).toEqual([]);
   });
 });
 

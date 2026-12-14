@@ -22,6 +22,11 @@ const LEAGUE_CLASSES: Record<
     bg: "bg-league-nhl-bg",
     dot: "bg-league-nhl",
   },
+  mlb: {
+    text: "text-league-mlb",
+    bg: "bg-league-mlb-bg",
+    dot: "bg-league-mlb",
+  },
   ncaaf: {
     text: "text-league-cfb",
     bg: "bg-league-cfb-bg",
@@ -65,7 +70,10 @@ export function StatusTag({
   game,
   size = "sm",
 }: {
-  game: Pick<Game, "league" | "status" | "period" | "displayClock">;
+  game: Pick<
+    Game,
+    "league" | "status" | "period" | "displayClock" | "baseball"
+  >;
   size?: "sm" | "md";
 }) {
   const s = gameStatusDisplay(game);

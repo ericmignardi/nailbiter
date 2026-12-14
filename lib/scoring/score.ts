@@ -1,4 +1,5 @@
 import type { Game, LeagueConfig, ScoreBreakdown } from "../types";
+import { effectiveRunLead } from "./baseball";
 import { clamp01, elapsedFraction, isOvertime } from "./elapsed";
 import { reasonsFor } from "./reasons";
 
@@ -16,11 +17,20 @@ export interface GameScore {
   reasons: string[];
 }
 
-/** Lead size in "possessions" (points ÷ possessionPoints). */
-export const possessions = (
-  game: Pick<Game, "home" | "away">,
+/**
+ * Lead size in "possessions" (points ÷ possessionPoints). In baseball, runners
+ * on base for a trailing team that is batting come off the lead first.
+ */
+export function possessions(
+  game: Pick<Game, "status" | "home" | "away" | "baseball">,
   config: LeagueConfig,
-) => Math.abs(game.home.score - game.away.score) / config.possessionPoints;
+): number {
+  const lead =
+    config.sport === "baseball"
+      ? effectiveRunLead(game)
+      : Math.abs(game.home.score - game.away.score);
+  return lead / config.possessionPoints;
+}
 
 /**
  * 1 for a one-possession game or closer. Beyond that it falls in a straight

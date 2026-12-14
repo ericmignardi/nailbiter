@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/ericmignardi/nailbiter/actions/workflows/ci.yml/badge.svg)](https://github.com/ericmignardi/nailbiter/actions/workflows/ci.yml)
 
-**Which game should you watch right now?** Nailbiter ranks every live NFL, NBA, NHL, college football and men's college basketball game by a 0–100 **watchability score** based on how close the game is, how late it is, and how much it matters. You open it and know which channel to switch to.
+**Which game should you watch right now?** Nailbiter ranks every live NFL, NBA, NHL, MLB, college football and men's college basketball game by a 0–100 **watchability score** based on how close the game is, how late it is, and how much it matters. You open it and know which channel to switch to.
 
 **Live:** https://nailbiter.vercel.app · **Demo (works any time):** https://nailbiter.vercel.app/?demo=1
 
@@ -16,7 +16,7 @@
 
 ## Features
 
-- Live games across 5 leagues, ranked, with a "Watch this now" hero card
+- Live games across 6 leagues, ranked, with a "Watch this now" hero card
 - A plain-language reason for each score ("One-possession game · 4th qtr, 2:14 left · Playoff")
 - League filter chips, saved in your browser
 - Refreshes every 30 seconds, and cards animate into their new order
@@ -31,10 +31,10 @@
 score = min(100, 100 × Closeness × Lateness × Importance + OvertimeBonus)
 ```
 
-- **Closeness:** the margin converted into sport-specific "possessions" (football 8 pts, basketball 3, hockey 1 goal). Bigger leads are more acceptable early in a game.
-- **Lateness:** `0.3 + 0.7 × elapsed²`, so the end of the game matters most.
+- **Closeness:** the margin converted into sport-specific "possessions" (football 8 pts, basketball 3, hockey 1 goal, baseball 1 run). Bigger leads are more acceptable early in a game. In baseball, runners on base for a trailing team that is batting come off the lead, so a 3-run lead with the bases loaded counts as a 1-run game.
+- **Lateness:** `0.3 + 0.7 × elapsed²`, so the end of the game matters most. Baseball has no clock, so `elapsed` is outs recorded ÷ 54.
 - **Importance:** regular season ×1.0, postseason ×1.2, championship ×1.4.
-- **Overtime:** +10.
+- **Overtime:** +10 (extra innings count).
 
 **Two worked examples** (numbers from the real `scoreGame`):
 
@@ -147,7 +147,7 @@ docs/           PRD, plan, design reference, screenshots, kickoff decision log
 
 - Data comes from **ESPN's public, unofficial endpoints. Nailbiter is not affiliated with ESPN.** The endpoints may change without notice. All ESPN-specific code is in `lib/espn/`, so switching providers is a change to one module.
 - Team logos are loaded from ESPN's CDN (through ESPN's own image resizer, at 128 px) and are not stored in this repo.
-- The MVP doesn't include MLB, soccer or women's leagues (see the v2 list in [PRD.md](docs/PRD.md#7-feature-list-by-priority)).
+- Soccer and women's leagues aren't included yet (see the v2 list in [PRD.md](docs/PRD.md#7-feature-list-by-priority)).
 - No betting or gambling features.
 
 ## Docs

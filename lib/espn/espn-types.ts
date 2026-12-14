@@ -26,6 +26,15 @@ export interface EspnCompetition {
   notes?: { type?: string; headline?: string }[];
   status?: EspnStatus;
   broadcasts?: { market?: string; names?: string[] }[];
+  /** Live baseball state. Other sports send down/distance here, which we ignore. */
+  situation?: EspnSituation;
+}
+
+export interface EspnSituation {
+  outs?: number;
+  onFirst?: boolean;
+  onSecond?: boolean;
+  onThird?: boolean;
 }
 
 export interface EspnStatus {

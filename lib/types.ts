@@ -1,17 +1,19 @@
 // Shared data model. See docs/PRD.md §9.
 
-export type LeagueId = "nfl" | "nba" | "nhl" | "ncaaf" | "ncaam";
+export type LeagueId = "nfl" | "nba" | "nhl" | "mlb" | "ncaaf" | "ncaam";
 
 export interface LeagueConfig {
   id: LeagueId;
   /** Short label for chips and badges: "NFL", "CFB", "CBB". */
   label: string;
-  sport: "football" | "basketball" | "hockey";
+  sport: "football" | "basketball" | "hockey" | "baseball";
   /** ESPN path segment, e.g. "football/nfl". */
   espnPath: string;
   /** Extra scoreboard query string, e.g. "groups=50&limit=300" for full D-I slates. */
   query?: string;
+  /** Regulation periods (innings for baseball). */
   periods: number;
+  /** Clock length of a period. Unused (0) for baseball, which counts outs. */
   periodSeconds: number;
   /** Points that count as one "possession" when measuring closeness. */
   possessionPoints: number;
@@ -32,7 +34,20 @@ export interface Team {
   record?: string;
 }
 
-/** 'break' = halftime / intermission / end of a period. */
+/** Which part of an inning is on. middle and end are the breaks between halves. */
+export type InningHalf = "top" | "middle" | "bottom" | "end";
+
+/** Baseball state that has no clock equivalent. */
+export interface BaseballSituation {
+  half: InningHalf;
+  /** 0–3 outs in the current half-inning. Always 0 during middle and end. */
+  outs: number;
+  onFirst: boolean;
+  onSecond: boolean;
+  onThird: boolean;
+}
+
+/** 'break' = halftime / intermission / end of a period / between half-innings. */
 export type GameStatus = "scheduled" | "live" | "break" | "final" | "postponed";
 
 export interface Game {
@@ -56,6 +71,8 @@ export interface Game {
   /** ISO 8601. */
   startTime: string;
   espnUrl?: string;
+  /** Baseball only, and only while the game is on: inning half, outs, runners. */
+  baseball?: BaseballSituation;
 }
 
 export interface ScoreBreakdown {

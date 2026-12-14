@@ -12,8 +12,9 @@ afterEach(() => {
 });
 
 describe("ESPN URL allowlist", () => {
-  it("contains exactly the 5 league scoreboards, with full college slates", () => {
+  it("contains exactly the 6 league scoreboards, with full college slates", () => {
     expect([...ALLOWED_URLS].sort()).toEqual([
+      "https://site.api.espn.com/apis/site/v2/sports/baseball/mlb/scoreboard",
       "https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/scoreboard?groups=50&limit=300",
       "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard",
       "https://site.api.espn.com/apis/site/v2/sports/football/college-football/scoreboard?groups=80&limit=300",
@@ -35,17 +36,18 @@ describe("fetchAllScoreboards", () => {
 
     const results = await fetchAllScoreboards();
 
-    expect(fetchMock).toHaveBeenCalledTimes(5);
+    expect(fetchMock).toHaveBeenCalledTimes(6);
     for (const [url] of fetchMock.mock.calls)
       expect(ALLOWED_URLS.has(url)).toBe(true);
     expect(results.map((r) => r.league)).toEqual([
       "nfl",
       "nba",
       "nhl",
+      "mlb",
       "ncaaf",
       "ncaam",
     ]);
-    expect(results.filter((r) => r.ok)).toHaveLength(4);
+    expect(results.filter((r) => r.ok)).toHaveLength(5);
     expect(results[2]).toEqual({
       league: "nhl",
       ok: false,
@@ -81,6 +83,7 @@ describe("fetchAllScoreboards", () => {
       nfl: "network error",
       nba: "invalid JSON",
       nhl: "timed out after 50 ms",
+      mlb: "ok",
       ncaaf: "ok",
       ncaam: "ok",
     });

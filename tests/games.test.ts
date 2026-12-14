@@ -16,6 +16,7 @@ describe("buildGamesResponse", () => {
       { league: "nfl", ok: true, data: readFixture("demo/nfl.json") },
       { league: "nba", ok: true, data: readFixture("demo/nba.json") },
       { league: "nhl", ok: false, message: "HTTP 500" },
+      { league: "mlb", ok: true, data: readFixture("demo/mlb.json") },
       { league: "ncaaf", ok: true, data: readFixture("demo/ncaaf.json") },
       { league: "ncaam", ok: true, data: readFixture("demo/ncaam.json") },
     ];
@@ -39,7 +40,7 @@ describe("buildGamesResponse", () => {
     ]);
   });
 
-  it("every league failing gives no games and 5 errors", () => {
+  it("every league failing gives no games and 6 errors", () => {
     const results = LEAGUE_IDS.map((league): LeagueFetchResult => ({
       league,
       ok: false,
@@ -47,7 +48,7 @@ describe("buildGamesResponse", () => {
     }));
     const res = buildGamesResponse(results, "live", NOW);
     expect(res.games).toEqual([]);
-    expect(res.errors).toHaveLength(5);
+    expect(res.errors).toHaveLength(6);
     expect(res.nextGame).toBeUndefined();
   });
 });

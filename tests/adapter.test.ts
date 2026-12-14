@@ -22,11 +22,12 @@ function byId(games: Game[], id: string): Game {
 describe("adapter: every captured fixture", () => {
   const files = allFixtureFiles();
 
-  it("finds captures for all 5 leagues", () => {
+  it("finds captures for all 6 leagues", () => {
     const leagues = new Set(
       files.filter((f) => f.rel.startsWith("espn/")).map((f) => f.league),
     );
     expect([...leagues].sort()).toEqual([
+      "mlb",
       "nba",
       "ncaaf",
       "ncaam",
@@ -209,7 +210,7 @@ describe("adapter: real captures", () => {
 });
 
 describe("adapter: demo fixtures", () => {
-  it.each(["nfl", "nba", "nhl", "ncaaf", "ncaam"] as const)(
+  it.each(["nfl", "nba", "nhl", "mlb", "ncaaf", "ncaam"] as const)(
     "%s demo has on-air games",
     (league) => {
       const games = adaptScoreboard(readFixture(`demo/${league}.json`), league);
@@ -442,6 +443,8 @@ describe("championship notes", () => {
     ["Super Bowl LXI", true],
     ["NBA Finals - Game 7", true],
     ["Stanley Cup Final - Game 1", true],
+    ["World Series - Game 2", true],
+    ["ALCS - Game 3", false],
     ["Men's Basketball Championship - National Championship", true],
     ["Western Conference Finals - Game 2", false],
     ["FCS Championship - Semifinals", false],
