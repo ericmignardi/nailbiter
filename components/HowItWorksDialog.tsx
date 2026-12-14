@@ -189,7 +189,9 @@ export function HowItWorksDialog({
               How many possessions separate the teams (
               {LEAGUES.nfl.possessionPoints} pts in football,{" "}
               {LEAGUES.nba.possessionPoints} in basketball,{" "}
-              {LEAGUES.nhl.possessionPoints} goal in hockey). Early leads are
+              {LEAGUES.nhl.possessionPoints} goal in hockey,{" "}
+              {LEAGUES.mlb.possessionPoints} run in baseball, where runners on
+              base for the trailing team come off the lead). Early leads are
               forgiven more than late ones.
             </p>
             <div className="grid grid-cols-4 items-end gap-2" role="list">
@@ -270,7 +272,9 @@ export function HowItWorksDialog({
           </Panel>
 
           <Panel title="OVERTIME" range={`+${OVERTIME_BONUS}`}>
-            <p className={BODY}>Any game past regulation gets a bonus.</p>
+            <p className={BODY}>
+              Any game past regulation, extra innings included, gets a bonus.
+            </p>
             <p className="flex items-center gap-3 text-[14px] text-ink-2">
               <span className="rounded-sm bg-ink-1 px-2 font-display text-[14px] leading-6 font-bold tracking-[0.08em] text-bg">
                 OT

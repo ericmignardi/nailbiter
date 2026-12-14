@@ -20,6 +20,7 @@ export const LEAGUE_IDS: readonly LeagueId[] = [
   "nfl",
   "nba",
   "nhl",
+  "mlb",
   "ncaaf",
   "ncaam",
 ];
@@ -61,6 +62,23 @@ export const LEAGUES: Record<LeagueId, LeagueConfig> = {
     tolLate: 2,
     periodLabel: (n) => (n <= 3 ? ordinal(n) : overtime(n, 3)),
   },
+  mlb: {
+    id: "mlb",
+    label: "MLB",
+    sport: "baseball",
+    espnPath: "baseball/mlb",
+    // No clock: time is counted in outs, 6 per inning (lib/scoring/elapsed.ts).
+    periods: 9,
+    periodSeconds: 0,
+    // One "possession" is one run. Runners on base for a trailing team that is
+    // batting shrink the lead (lib/scoring/baseball.ts), so a 3-run lead with
+    // the bases loaded scores like a 1-run game: the tying run is at the plate.
+    possessionPoints: 1,
+    tolEarly: 6,
+    tolLate: 3,
+    // Extra innings are still "10th", "11th".
+    periodLabel: ordinal,
+  },
   ncaaf: {
     id: "ncaaf",
     label: "CFB",
@@ -100,9 +118,10 @@ export const CHAMPIONSHIP_KEYWORDS: readonly string[] = [
   "Super Bowl",
   "NBA Finals",
   "Stanley Cup Final",
+  "World Series",
   "National Championship",
 ];
 
 export function emptyCounts(): Record<LeagueId, number> {
-  return { nfl: 0, nba: 0, nhl: 0, ncaaf: 0, ncaam: 0 };
+  return { nfl: 0, nba: 0, nhl: 0, mlb: 0, ncaaf: 0, ncaam: 0 };
 }

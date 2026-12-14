@@ -1,4 +1,5 @@
 import type { Game, LeagueConfig, LeagueId, ScoreBreakdown } from "../types";
+import { inningLabel, outsText, trailingRunners } from "./baseball";
 import { isOvertime } from "./elapsed";
 
 // Breakdown -> short human strings, one per part of the score, in the order
@@ -21,12 +22,32 @@ const COLLEGE = new Set<LeagueId>(["ncaaf", "ncaam"]);
 function closenessReason(game: Game, config: LeagueConfig): string {
   const margin = Math.abs(game.home.score - game.away.score);
   if (margin === 0) return "Tied";
+  if (config.sport === "baseball") return runReason(game, margin);
   const hockey = config.sport === "hockey";
   const unit = hockey ? "goal" : "point";
   const poss = Math.ceil(margin / config.possessionPoints);
   if (!hockey && poss <= 2) return `${NUMBER_WORDS[poss]}-possession game`;
   if (hockey && margin <= 2) return `${NUMBER_WORDS[margin]}-goal game`;
   return `${margin}-${unit} lead`;
+}
+
+/** "Tying run on base", "Tying run at the plate", "One-run game", "4-run lead". */
+function runReason(game: Game, margin: number): string {
+  const runners = trailingRunners(game);
+  if (runners > 0 && margin <= runners) return "Tying run on base";
+  if (runners > 0 && margin === runners + 1) return "Tying run at the plate";
+  if (margin <= 2) return `${NUMBER_WORDS[margin]}-run game`;
+  return `${margin}-run lead`;
+}
+
+/** "Middle of 7th", "Bottom 9th · 2 outs" once it's late. */
+function inningReason(game: Game, b: ScoreBreakdown): string {
+  const name = inningLabel(game, "long");
+  const s = game.baseball;
+  if (!s || game.status !== "live" || b.lateness <= LATE_GAME) return name;
+  return s.half === "top" || s.half === "bottom"
+    ? `${name} · ${outsText(s.outs)}`
+    : name;
 }
 
 /** "4th qtr", "2nd half", "3rd period". */
@@ -64,6 +85,7 @@ function timeReason(
   b: ScoreBreakdown,
 ): string | undefined {
   if (isOvertime(game, config)) return undefined;
+  if (config.sport === "baseball") return inningReason(game, b);
   if (game.status === "break") return breakName(game.period, config);
   const name = periodName(Math.max(1, game.period), config);
   return b.lateness > LATE_GAME ? `${name} · ${clockText(game)} left` : name;
@@ -85,6 +107,8 @@ function overtimeReason(
   b: ScoreBreakdown,
 ): string | undefined {
   if (b.overtimeBonus <= 0) return undefined;
+  if (config.sport === "baseball")
+    return `Extra innings · ${inningLabel(game, "short")}`;
   const name = overtimeName(game.period, config);
   return game.status === "live" ? `${name} · ${clockText(game)} left` : name;
 }

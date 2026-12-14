@@ -1,10 +1,18 @@
-import { CHAMPIONSHIP_KEYWORDS } from "../leagues";
-import type { Game, GameStatus, LeagueId, Team } from "../types";
+import { CHAMPIONSHIP_KEYWORDS, LEAGUES } from "../leagues";
+import type {
+  BaseballSituation,
+  Game,
+  GameStatus,
+  InningHalf,
+  LeagueId,
+  Team,
+} from "../types";
 import type {
   EspnCompetitor,
   EspnEvent,
   EspnLink,
   EspnScoreboard,
+  EspnSituation,
   EspnStatus,
 } from "./espn-types";
 
@@ -145,6 +153,44 @@ export function isChampionshipNote(note: string | undefined): boolean {
   return CHAMPIONSHIP_KEYWORDS.some((k) => lower.includes(k.toLowerCase()));
 }
 
+/** ESPN puts the half in the status text: "Top 7th", "Bot 7th", "Mid 7th", "Middle 7th", "End 7th". */
+const HALF_TEXT: [RegExp, InningHalf][] = [
+  [/^top\b/i, "top"],
+  [/^bot(?:tom)?\b/i, "bottom"],
+  [/^mid(?:dle)?\b/i, "middle"],
+  [/^end\b/i, "end"],
+];
+
+export function inningHalf(status: EspnStatus | undefined): InningHalf | null {
+  const texts = [status?.type?.shortDetail, status?.type?.detail];
+  for (const text of texts) {
+    const t = text?.trim() ?? "";
+    const hit = HALF_TEXT.find(([re]) => re.test(t));
+    if (hit) return hit[1];
+  }
+  return null;
+}
+
+/** Undefined unless the game is on and the half can be read. */
+function baseballSituation(
+  status: EspnStatus | undefined,
+  situation: EspnSituation | undefined,
+): BaseballSituation | undefined {
+  const half = inningHalf(status);
+  if (!half) return undefined;
+  // Between halves ESPN still sends the last batting side's outs and runners.
+  const batting = half === "top" || half === "bottom";
+  return {
+    half,
+    outs: batting
+      ? Math.min(3, Math.max(0, Math.trunc(toNumber(situation?.outs))))
+      : 0,
+    onFirst: batting && situation?.onFirst === true,
+    onSecond: batting && situation?.onSecond === true,
+    onThird: batting && situation?.onThird === true,
+  };
+}
+
 /** Map one ESPN event to a Game. Returns null if the event is missing an id or either team. */
 export function adaptEvent(event: EspnEvent, league: LeagueId): Game | null {
   const comp = event.competitions?.[0];
@@ -167,10 +213,19 @@ export function adaptEvent(event: EspnEvent, league: LeagueId): Game | null {
       ?.map((n) => n.headline?.trim())
       .find((h): h is string => Boolean(h)) ?? undefined;
 
+  let gameStatus = mapStatus(status);
+  let baseball: BaseballSituation | undefined;
+  if (LEAGUES[league].sport === "baseball" && gameStatus === "live") {
+    baseball = baseballSituation(status, comp.situation);
+    // ESPN keeps the in-progress status between half-innings.
+    if (baseball?.half === "middle" || baseball?.half === "end")
+      gameStatus = "break";
+  }
+
   return {
     id: event.id,
     league,
-    status: mapStatus(status),
+    status: gameStatus,
     period: Math.max(0, Math.trunc(toNumber(status?.period))),
     clockSeconds: Math.max(0, toNumber(status?.clock)),
     displayClock: status?.displayClock ?? "",
@@ -183,6 +238,7 @@ export function adaptEvent(event: EspnEvent, league: LeagueId): Game | null {
     broadcasts: broadcastNames(comp.broadcasts),
     startTime: toIso(comp.date ?? comp.startDate ?? event.date),
     espnUrl: gameUrl(event.links),
+    ...(baseball && { baseball }),
   };
 }
 

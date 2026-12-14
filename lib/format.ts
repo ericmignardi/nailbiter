@@ -1,4 +1,5 @@
 import { LEAGUES } from "./leagues";
+import { inningLabel, outsText } from "./scoring/baseball";
 import type { Game, LeagueId } from "./types";
 
 // Display helpers for the UI. Pure: the current time is always passed in.
@@ -37,10 +38,31 @@ export interface GameStatusDisplay {
   spoken: string;
 }
 
+/** "TOP 7TH · 2 OUT" while batting, "MID 7TH" / "END 7TH" between halves. */
+function baseballStatusDisplay(
+  game: Pick<Game, "status" | "period" | "baseball">,
+  overtime: boolean,
+): GameStatusDisplay {
+  const short = inningLabel(game, "short").toUpperCase();
+  const long = inningLabel(game, "long");
+  const s = game.baseball;
+  if (game.status === "break" || s?.half === "middle" || s?.half === "end")
+    return { tag: short, kind: "break", spoken: long };
+  const clock = s ? `${short} · ${s.outs} OUT` : short;
+  const spoken = s ? `${long}, ${outsText(s.outs)}` : long;
+  if (overtime) return { tag: "EXTRAS", kind: "overtime", clock, spoken };
+  return { tag: "LIVE", kind: "live", clock, spoken };
+}
+
 export function gameStatusDisplay(
-  game: Pick<Game, "league" | "status" | "period" | "displayClock">,
+  game: Pick<
+    Game,
+    "league" | "status" | "period" | "displayClock" | "baseball"
+  >,
 ): GameStatusDisplay {
   const config = LEAGUES[game.league];
+  if (config.sport === "baseball")
+    return baseballStatusDisplay(game, game.period > config.periods);
   const period = Math.max(1, game.period);
   const overtime = period > config.periods;
   const periodLabel = config.periodLabel(period).toUpperCase();

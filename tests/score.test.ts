@@ -292,7 +292,7 @@ describe("reasons", () => {
         const g = scored({ league, period, clock: "1:00", home: 3 });
         expect(g.reasons.length).toBeGreaterThanOrEqual(1);
         expect(g.reasons.length).toBeLessThanOrEqual(4);
-        const saysOt = g.reasons.some((r) => r.includes("vertime"));
+        const saysOt = g.reasons.some((r) => /vertime|Extra innings/.test(r));
         expect(saysOt).toBe(g.breakdown.overtimeBonus > 0);
         expect(g.reasons.includes("Playoff")).toBe(false);
       }
